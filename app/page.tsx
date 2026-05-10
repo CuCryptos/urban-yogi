@@ -14,26 +14,45 @@ export default async function HomePage() {
     <>
       <Navbar />
       <main className="bg-cream text-ink">
-        {/* HERO — quiet, mostly empty */}
-        <section className="relative flex min-h-[100dvh] flex-col justify-end px-6 pb-24 pt-40 lg:px-12 lg:pb-32">
-          <h1 className="max-w-[14ch] font-display text-[12vw] font-normal leading-[1.02] tracking-editorial lg:text-[120px]">
-            Practice<br />
-            <em className="italic text-clayDeep">without performance.</em>
-          </h1>
+        {/* HERO — full-bleed editorial photo, Aesop pattern */}
+        <section className="relative h-[100dvh] w-full overflow-hidden bg-bone">
+          <Image
+            src="/images/hero/practice-hero.jpg"
+            alt="A young woman seated cross-legged on a cork yoga mat against a raw cream plaster wall, late afternoon light"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          {/* Soft gradient for legibility of overlay text — kept very light */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/15" />
 
-          <div className="mt-16 grid grid-cols-1 gap-8 border-t border-ink/15 pt-8 lg:grid-cols-12">
-            <p className="text-[11px] uppercase tracking-wide text-mist lg:col-span-2">
-              Volume 01
-            </p>
-            <p className="max-w-md text-base leading-relaxed text-smoke lg:col-span-6">
-              Yoga, recovery, and small rituals for an unhurried life. Built on real materials and quiet intent.
-            </p>
-            <Link
-              href="/shop"
-              className="text-[12px] text-ink underline-offset-8 hover:underline lg:col-span-4 lg:justify-self-end lg:self-end"
-            >
-              Begin shopping →
-            </Link>
+          {/* Bottom-left overlay: brand line + CTA. Aesop pattern: type does not compete with the image. */}
+          <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-12 lg:pb-14">
+            <div className="mx-auto max-w-[1400px]">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+                <div className="lg:col-span-7">
+                  <p className="text-[11px] uppercase tracking-wide text-cream/85">
+                    Volume 01 · Urban Yogi
+                  </p>
+                  <h1 className="mt-3 max-w-[20ch] font-display text-3xl font-normal leading-[1.1] tracking-editorial text-cream lg:text-5xl">
+                    Practice <em className="italic text-cream/90">without performance.</em>
+                  </h1>
+                </div>
+                <div className="lg:col-span-5 lg:justify-self-end lg:text-right">
+                  <p className="max-w-sm text-sm leading-relaxed text-cream/80 lg:ml-auto">
+                    Yoga, recovery, and small rituals for an unhurried life.
+                    Built on real materials and quiet intent.
+                  </p>
+                  <Link
+                    href="/shop"
+                    className="mt-5 inline-block text-[12px] uppercase tracking-wide text-cream underline-offset-8 hover:underline"
+                  >
+                    Begin shopping →
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
