@@ -1,7 +1,6 @@
 import 'server-only'
 
 import { sendResendContactEmail, hasResendContactConfig } from '@/lib/resend'
-import { saveShopifyContactInquiry } from '@/lib/shopify-admin'
 
 type ContactInput = {
   name: string
@@ -14,5 +13,8 @@ export async function saveContactInquiry(input: ContactInput) {
     return sendResendContactEmail(input)
   }
 
-  return saveShopifyContactInquiry(input)
+  // No backend configured — log and accept (form still gives confirmation UX).
+  // Wire Klaviyo or Resend in production via env vars.
+  console.log('[contact] inquiry received but no backend configured:', input.email)
+  return { ok: true as const, fallback: true as const }
 }
