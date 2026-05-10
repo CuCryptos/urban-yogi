@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/cart/CartDrawer'
@@ -20,6 +21,7 @@ const ENTRIES = [
     date: 'Apr 2026',
     read: 4,
     feature: true,
+    image: '/images/journal/hero-morning-ritual.jpg',
   },
   {
     slug: 'why-portuguese-cork',
@@ -28,6 +30,7 @@ const ENTRIES = [
     dek: 'A trip to Algarve, a forest that doesn\'t fall, and the eight years it takes a tree to be ready.',
     date: 'Mar 2026',
     read: 7,
+    image: '/images/journal/cork-bark.jpg',
   },
   {
     slug: 'magnesium-magnolia',
@@ -36,6 +39,7 @@ const ENTRIES = [
     dek: 'A short field guide to the three plants we keep returning to, and what they\'re for.',
     date: 'Feb 2026',
     read: 5,
+    image: '/images/journal/sleep-tonic.jpg',
   },
   {
     slug: 'on-not-performing',
@@ -44,6 +48,7 @@ const ENTRIES = [
     dek: 'A note on Instagram yoga, the tyranny of the perfect handstand, and what the mat is actually for.',
     date: 'Jan 2026',
     read: 6,
+    image: '/images/journal/empty-studio.jpg',
   },
   {
     slug: 'a-letter-to-the-evening',
@@ -52,6 +57,7 @@ const ENTRIES = [
     dek: 'How the studio closes the day. Not a routine. A small, repeating goodbye.',
     date: 'Dec 2025',
     read: 3,
+    image: '/images/journal/evening-still-life.jpg',
   },
   {
     slug: 'on-clay',
@@ -60,15 +66,9 @@ const ENTRIES = [
     dek: 'A morning with the kiln in Stoke-on-Trent. Three hundred years of one family\'s hands.',
     date: 'Nov 2025',
     read: 8,
+    image: '/images/journal/clay-vessel.jpg',
   },
 ]
-
-const STRIPE = (seed: number) => ({
-  backgroundImage:
-    seed % 2 === 0
-      ? 'repeating-linear-gradient(135deg,#E2DBCB 0 18px,#d8d0bd 18px 36px)'
-      : 'repeating-linear-gradient(0deg,#E8E0CE 0 22px,#dccfba 22px 44px)',
-})
 
 export default function JournalIndex() {
   const [hero, ...rest] = ENTRIES
@@ -102,10 +102,16 @@ export default function JournalIndex() {
             href={`/journal/${hero.slug}`}
             className="mx-auto grid max-w-[1100px] grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16"
           >
-            <div
-              className="relative aspect-[5/6] bg-bone lg:col-span-7"
-              style={STRIPE(0)}
-            />
+            <div className="relative aspect-[5/6] overflow-hidden bg-bone lg:col-span-7">
+              <Image
+                src={hero.image}
+                alt={hero.title}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.01]"
+              />
+            </div>
             <div className="lg:col-span-5 lg:self-end">
               <p className="text-[11px] uppercase tracking-wide text-mist">
                 {hero.tag} · {hero.date} · {hero.read} min
@@ -134,10 +140,15 @@ export default function JournalIndex() {
                   href={`/journal/${e.slug}`}
                   className={`group block ${i % 2 === 1 ? 'lg:mt-24' : ''}`}
                 >
-                  <div
-                    className="relative aspect-[4/5] bg-bone"
-                    style={STRIPE(i + 1)}
-                  />
+                  <div className="relative aspect-[4/5] overflow-hidden bg-bone">
+                    <Image
+                      src={e.image}
+                      alt={e.title}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.02]"
+                    />
+                  </div>
                   <p className="mt-5 text-[11px] uppercase tracking-wide text-mist">
                     {e.tag} · {e.date}
                   </p>

@@ -34,13 +34,15 @@ export default function AboutPage() {
         <Reveal as="section" className="border-t border-ink/10 px-6 py-24 lg:px-12 lg:py-32">
           <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-5">
-              <div
-                className="relative aspect-[4/5] bg-bone"
-                style={{
-                  backgroundImage:
-                    'radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.6),transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(0,0,0,.06),transparent 60%),repeating-linear-gradient(135deg,#E8E0CE 0 22px,#dccfba 22px 44px)',
-                }}
-              />
+              <div className="relative aspect-[4/5] overflow-hidden bg-bone">
+                <Image
+                  src="/images/about/founder-portrait.jpg"
+                  alt="Founder portrait — three-quarter profile against cream plaster, soft window light"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover"
+                />
+              </div>
               <p className="mt-4 text-[11px] uppercase tracking-wide text-mist">
                 Mira Aoki, founder · Brooklyn, 2024
               </p>
