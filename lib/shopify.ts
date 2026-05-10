@@ -155,6 +155,7 @@ export async function getCollectionByHandle(handle: string) {
 }
 
 export async function getFeaturedProducts(): Promise<ShopifyProduct[]> {
+  // Prefer products tagged 'featured'; fall back to first 8 if no curation set
   const data = await shopifyFetch<{
     products: { edges: { node: ShopifyProduct }[] }
   }>({
@@ -164,6 +165,37 @@ export async function getFeaturedProducts(): Promise<ShopifyProduct[]> {
       } }
       ${PRODUCT_CARD_FRAGMENT}
     `,
+  })
+  if (data.products.edges.length > 0) {
+    return data.products.edges.map((e) => e.node)
+  }
+  // Fallback: return first 8 of any products so the storefront isn't empty
+  const fallback = await shopifyFetch<{
+    products: { edges: { node: ShopifyProduct }[] }
+  }>({
+    query: `
+      query AllProducts { products(first: 8, sortKey: TITLE) {
+        edges { node { ...ProductCardFields } }
+      } }
+      ${PRODUCT_CARD_FRAGMENT}
+    `,
+  })
+  return fallback.products.edges.map((e) => e.node)
+}
+
+export async function getAllProducts(first = 50): Promise<ShopifyProduct[]> {
+  const data = await shopifyFetch<{
+    products: { edges: { node: ShopifyProduct }[] }
+  }>({
+    query: `
+      query AllProducts($first: Int!) {
+        products(first: $first, sortKey: TITLE) {
+          edges { node { ...ProductCardFields } }
+        }
+      }
+      ${PRODUCT_CARD_FRAGMENT}
+    `,
+    variables: { first },
   })
   return data.products.edges.map((e) => e.node)
 }

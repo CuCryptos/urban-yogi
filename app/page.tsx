@@ -3,10 +3,13 @@ import { Footer } from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { Reveal } from '@/components/ui/Reveal'
 import Link from 'next/link'
+import Image from 'next/image'
+import { getFeaturedProducts } from '@/lib/shopify'
 
 export const revalidate = 60
 
 export default async function HomePage() {
+  const featured = (await getFeaturedProducts()).slice(0, 4)
   return (
     <>
       <Navbar />
@@ -43,33 +46,47 @@ export default async function HomePage() {
             </h2>
 
             <div className="mt-20 grid grid-cols-1 gap-x-8 gap-y-20 lg:grid-cols-2">
-              {[
-                { no: '01', name: 'The Cork Mat',     price: 148, type: 'Mat' },
-                { no: '02', name: 'Sleep Tonic',      price: 38,  type: 'Tonic' },
-                { no: '03', name: 'Cedar Diffuser',   price: 72,  type: 'Aroma' },
-                { no: '04', name: 'Linen Bolster',    price: 96,  type: 'Cushion' },
-              ].map((p, i) => (
-                <Link
-                  key={p.no}
-                  href={`/shop/${p.name.toLowerCase().replace(/ /g, '-')}`}
-                  className={`group block ${i % 2 === 1 ? 'lg:mt-32' : ''}`}
-                >
-                  <div
-                    className="relative aspect-[4/5] bg-bone"
-                    style={{
-                      backgroundImage:
-                        'repeating-linear-gradient(135deg,#E2DBCB 0 18px,#d8d0bd 18px 36px)',
-                    }}
-                  />
-                  <div className="mt-6 flex items-baseline justify-between">
-                    <div>
-                      <p className="text-[11px] uppercase tracking-wide text-mist">{p.type}</p>
-                      <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
+              {featured.map((p, i) => {
+                const heroImage = p.images.edges[0]?.node
+                const price = parseFloat(p.priceRange.minVariantPrice.amount)
+                return (
+                  <Link
+                    key={p.id}
+                    href={`/shop/${p.handle}`}
+                    className={`group block ${i % 2 === 1 ? 'lg:mt-32' : ''}`}
+                  >
+                    <div className="relative aspect-[4/5] overflow-hidden bg-bone">
+                      {heroImage ? (
+                        <Image
+                          src={heroImage.url}
+                          alt={heroImage.altText ?? p.title}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                          className="object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.02]"
+                          priority={i < 2}
+                        />
+                      ) : (
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            backgroundImage:
+                              'repeating-linear-gradient(135deg,#E2DBCB 0 18px,#d8d0bd 18px 36px)',
+                          }}
+                        />
+                      )}
                     </div>
-                    <span className="text-sm text-smoke">${p.price}</span>
-                  </div>
-                </Link>
-              ))}
+                    <div className="mt-6 flex items-baseline justify-between">
+                      <div>
+                        <p className="text-[11px] uppercase tracking-wide text-mist">
+                          {p.productType || 'Object'}
+                        </p>
+                        <h3 className="mt-1 font-display text-2xl tracking-editorial">{p.title}</h3>
+                      </div>
+                      <span className="text-sm text-smoke">${price.toFixed(0)}</span>
+                    </div>
+                  </Link>
+                )
+              })}
             </div>
           </div>
         </Reveal>
