@@ -1,16 +1,16 @@
-import { DM_Sans, Lora } from 'next/font/google'
+import { Fraunces, Inter } from 'next/font/google'
 
-export const dmSans = DM_Sans({
+export const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['400', '500', '700', '900'],
-  variable: '--font-dm-sans',
+  weight: ['400', '500'],
+  style: ['normal', 'italic'],
+  variable: '--font-fraunces',
   display: 'swap',
 })
 
-export const lora = Lora({
+export const inter = Inter({
   subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal', 'italic'],
-  variable: '--font-lora',
+  weight: ['300', '400', '500', '600'],
+  variable: '--font-inter',
   display: 'swap',
 })

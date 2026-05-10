@@ -1,108 +1,108 @@
-import 'server-only'
+/**
+ * Klaviyo client — server-only.
+ *
+ * Two surfaces we use:
+ *   1. subscribeToList(email, listId) — newsletter signup
+ *   2. trackBackInStock(email, variantId) — PDP sold-out notify-me
+ *
+ * Auth is via Klaviyo's Server-side Private API key. Never import this
+ * module from a client component; the key must stay server-side.
+ *
+ * Env required:
+ *   KLAVIYO_PRIVATE_KEY           pk_xxx
+ *   KLAVIYO_NEWSLETTER_LIST_ID    Klaviyo list id for the seasonal letter
+ */
 
-const KLAVIYO_API_URL = 'https://a.klaviyo.com/api/profile-subscription-bulk-create-jobs/'
-const KLAVIYO_API_REVISION = process.env.KLAVIYO_API_REVISION?.trim() || '2025-07-15'
+const API = 'https://a.klaviyo.com/api'
+const REVISION = '2024-10-15'
 
-type KlaviyoConfig = {
-  privateApiKey: string
-  newsletterListId: string
+function authHeaders() {
+  const key = process.env.KLAVIYO_PRIVATE_KEY
+  if (!key) throw new Error('KLAVIYO_PRIVATE_KEY missing')
+  return {
+    Authorization: `Klaviyo-API-Key ${key}`,
+    'Content-Type': 'application/json',
+    accept: 'application/json',
+    revision: REVISION,
+  }
 }
 
-function getKlaviyoConfig(): KlaviyoConfig | null {
-  const privateApiKey = process.env.KLAVIYO_PRIVATE_API_KEY?.trim()
-  const newsletterListId = process.env.KLAVIYO_NEWSLETTER_LIST_ID?.trim()
+/**
+ * Subscribe an email to the seasonal letter list.
+ * Uses the Profiles + Subscriptions API (single profile, double opt-in honored
+ * by the list configuration in Klaviyo).
+ */
+export async function subscribeToList(email: string, listId?: string) {
+  const list = listId ?? process.env.KLAVIYO_NEWSLETTER_LIST_ID
+  if (!list) throw new Error('KLAVIYO_NEWSLETTER_LIST_ID missing')
 
-  if (!privateApiKey && !newsletterListId) {
-    return null
-  }
-
-  if (!privateApiKey || !newsletterListId) {
-    throw new Error('Klaviyo newsletter configuration is incomplete')
-  }
-
-  return { privateApiKey, newsletterListId }
-}
-
-async function klaviyoFetch(body: Record<string, unknown>) {
-  const config = getKlaviyoConfig()
-
-  if (!config) {
-    throw new Error('Klaviyo newsletter configuration is missing')
-  }
-
-  const response = await fetch(KLAVIYO_API_URL, {
+  const res = await fetch(`${API}/profile-subscription-bulk-create-jobs/`, {
     method: 'POST',
-    headers: {
-      Authorization: `Klaviyo-API-Key ${config.privateApiKey}`,
-      Accept: 'application/vnd.api+json',
-      'Content-Type': 'application/vnd.api+json',
-      revision: KLAVIYO_API_REVISION,
-    },
-    cache: 'no-store',
-    body: JSON.stringify(body),
-  })
-
-  if (response.ok) {
-    return
-  }
-
-  const rawBody = await response.text()
-  let message: string | undefined
-
-  try {
-    const parsedBody = JSON.parse(rawBody) as {
-      errors?: Array<{ detail?: string; title?: string }>
-    }
-    message = parsedBody.errors?.[0]?.detail ?? parsedBody.errors?.[0]?.title
-  } catch {}
-
-  throw new Error(message ?? rawBody ?? `Klaviyo API error: ${response.status}`)
-}
-
-export function hasKlaviyoNewsletterConfig() {
-  return getKlaviyoConfig() !== null
-}
-
-export async function addKlaviyoNewsletterSubscriber(email: string) {
-  const config = getKlaviyoConfig()
-
-  if (!config) {
-    throw new Error('Klaviyo newsletter configuration is missing')
-  }
-
-  await klaviyoFetch({
-    data: {
-      type: 'profile-subscription-bulk-create-job',
-      attributes: {
-        custom_source: 'Urban Yogi website',
-        profiles: {
-          data: [
-            {
-              type: 'profile',
-              attributes: {
-                email,
-                subscriptions: {
-                  email: {
-                    marketing: {
-                      consent: 'SUBSCRIBED',
-                    },
-                  },
+    headers: authHeaders(),
+    body: JSON.stringify({
+      data: {
+        type: 'profile-subscription-bulk-create-job',
+        attributes: {
+          custom_source: 'urbanyogi.co/footer',
+          profiles: {
+            data: [
+              {
+                type: 'profile',
+                attributes: {
+                  email,
+                  subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } },
                 },
               },
-            },
-          ],
+            ],
+          },
         },
+        relationships: { list: { data: { type: 'list', id: list } } },
       },
-      relationships: {
-        list: {
-          data: {
-            type: 'list',
-            id: config.newsletterListId,
+    }),
+  })
+  if (!res.ok) {
+    const body = await res.text()
+    throw new Error(`Klaviyo subscribe ${res.status}: ${body}`)
+  }
+  return { ok: true }
+}
+
+/**
+ * Track a "Requested Back In Stock" event with the email and variant. The
+ * Klaviyo flow on this event metric sends the restock notification.
+ */
+export async function trackBackInStock(opts: {
+  email: string
+  variantId: string
+  productHandle: string
+  productTitle: string
+  variantTitle?: string
+}) {
+  const res = await fetch(`${API}/events/`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({
+      data: {
+        type: 'event',
+        attributes: {
+          properties: {
+            VariantID: opts.variantId,
+            ProductHandle: opts.productHandle,
+            ProductTitle: opts.productTitle,
+            VariantTitle: opts.variantTitle ?? null,
+            URL: `https://urbanyogi.co/shop/${opts.productHandle}`,
+          },
+          metric: { data: { type: 'metric', attributes: { name: 'Requested Back In Stock' } } },
+          profile: {
+            data: { type: 'profile', attributes: { email: opts.email } },
           },
         },
       },
-    },
+    }),
   })
-
-  return { destination: 'klaviyo' as const }
+  if (!res.ok) {
+    const body = await res.text()
+    throw new Error(`Klaviyo back-in-stock ${res.status}: ${body}`)
+  }
+  return { ok: true }
 }

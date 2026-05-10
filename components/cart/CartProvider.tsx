@@ -2,221 +2,92 @@
 
 import {
   createContext,
-  useContext,
-  useState,
-  useEffect,
   useCallback,
-  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
 } from 'react'
 import type { ShopifyCart } from '@/lib/shopify-types'
-import {
-  createCart,
-  getCart,
-  addToCart as shopifyAddToCart,
-  updateCartLine as shopifyUpdateCartLine,
-  removeCartLine as shopifyRemoveCartLine,
-} from '@/lib/shopify'
 
-type CartContextType = {
+type CartCtx = {
   cart: ShopifyCart | null
-  loading: boolean
-  initializing: boolean
-  error: string | null
-  pendingTarget: string | null
-  clearError: () => void
-  addToCart: (variantId: string, quantity?: number) => Promise<boolean>
-  updateQuantity: (lineId: string, quantity: number) => Promise<boolean>
-  removeItem: (lineId: string) => Promise<boolean>
+  isOpen: boolean
+  isPending: boolean
+  open: () => void
+  close: () => void
+  add: (variantId: string, quantity?: number) => Promise<void>
+  update: (lineId: string, quantity: number) => Promise<void>
+  remove: (lineId: string) => Promise<void>
 }
 
-const CartContext = createContext<CartContextType | null>(null)
+const CartContext = createContext<CartCtx | null>(null)
 
-const CART_ID_KEY = 'posted-cart-id'
+const STORAGE_KEY = 'uy_cart_id'
 
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<ShopifyCart | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [initializing, setInitializing] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [pendingTarget, setPendingTarget] = useState<string | null>(null)
+  const [isOpen, setOpen] = useState(false)
+  const [isPending, setPending] = useState(false)
 
-  const clearStoredCartId = useCallback(() => {
-    localStorage.removeItem(CART_ID_KEY)
-  }, [])
-
-  const persistCart = useCallback((nextCart: ShopifyCart) => {
-    localStorage.setItem(CART_ID_KEY, nextCart.id)
-    setCart(nextCart)
-  }, [])
-
-  const createAndPersistCart = useCallback(async () => {
-    const newCart = await createCart()
-    persistCart(newCart)
-    return newCart
-  }, [persistCart])
-
-  const ensureCart = useCallback(async (): Promise<ShopifyCart> => {
-    if (cart) {
-      return cart
-    }
-
-    const storedCartId = localStorage.getItem(CART_ID_KEY)
-    if (storedCartId) {
-      try {
-        const existingCart = await getCart(storedCartId)
-        if (existingCart) {
-          persistCart(existingCart)
-          return existingCart
-        }
-      } catch {}
-
-      clearStoredCartId()
-    }
-
-    return createAndPersistCart()
-  }, [cart, clearStoredCartId, createAndPersistCart, persistCart])
-
-  const runCartMutation = useCallback(
-    async (
-      target: string,
-      action: (currentCart: ShopifyCart) => Promise<ShopifyCart>,
-      failureMessage: string
-    ) => {
-      setLoading(true)
-      setPendingTarget(target)
-      setError(null)
-
-      try {
-        const currentCart = await ensureCart()
-        const updatedCart = await action(currentCart)
-        persistCart(updatedCart)
-        return true
-      } catch (mutationError) {
-        console.error('Cart mutation failed', mutationError)
-        setError(failureMessage)
-        return false
-      } finally {
-        setLoading(false)
-        setPendingTarget(null)
-      }
-    },
-    [ensureCart, persistCart]
-  )
-
+  // Hydrate cart on mount via /api/cart route handler.
   useEffect(() => {
-    let cancelled = false
-
-    async function initCart() {
-      setLoading(true)
-      setError(null)
-
-      try {
-        const storedCartId = localStorage.getItem(CART_ID_KEY)
-        if (storedCartId) {
-          try {
-            const existingCart = await getCart(storedCartId)
-            if (existingCart) {
-              if (!cancelled) {
-                persistCart(existingCart)
-              }
-              return
-            }
-          } catch {}
-
-          clearStoredCartId()
-        }
-
-        const initialCart = await createAndPersistCart()
-        if (!cancelled) {
-          setCart(initialCart)
-        }
-      } catch (initializationError) {
-        console.error('Cart initialization failed', initializationError)
-        clearStoredCartId()
-        if (!cancelled) {
-          setError('Unable to load your bag right now.')
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false)
-          setInitializing(false)
-        }
-      }
-    }
-
-    initCart()
-
-    return () => {
-      cancelled = true
-    }
-  }, [clearStoredCartId, createAndPersistCart, persistCart])
-
-  const addToCart = useCallback(
-    async (variantId: string, quantity: number = 1) => {
-      return runCartMutation(
-        variantId,
-        (currentCart) => shopifyAddToCart(currentCart.id, variantId, quantity),
-        'Unable to add this item to your bag right now.'
-      )
-    },
-    [runCartMutation]
-  )
-
-  const updateQuantity = useCallback(
-    async (lineId: string, quantity: number) => {
-      return runCartMutation(
-        lineId,
-        (currentCart) => {
-          if (quantity <= 0) {
-            return shopifyRemoveCartLine(currentCart.id, lineId)
-          }
-
-          return shopifyUpdateCartLine(currentCart.id, lineId, quantity)
-        },
-        'Unable to update your bag right now.'
-      )
-    },
-    [runCartMutation]
-  )
-
-  const removeItem = useCallback(
-    async (lineId: string) => {
-      return runCartMutation(
-        lineId,
-        (currentCart) => shopifyRemoveCartLine(currentCart.id, lineId),
-        'Unable to remove this item right now.'
-      )
-    },
-    [runCartMutation]
-  )
-
-  const clearError = useCallback(() => {
-    setError(null)
+    const cartId = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
+    if (!cartId) return
+    fetch(`/api/cart?cartId=${encodeURIComponent(cartId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => data?.cart && setCart(data.cart))
+      .catch(() => {})
   }, [])
 
-  return (
-    <CartContext.Provider
-      value={{
-        cart,
-        loading,
-        initializing,
-        error,
-        pendingTarget,
-        clearError,
-        addToCart,
-        updateQuantity,
-        removeItem,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+  const persist = useCallback((c: ShopifyCart) => {
+    setCart(c)
+    if (typeof window !== 'undefined') localStorage.setItem(STORAGE_KEY, c.id)
+  }, [])
+
+  const mutate = useCallback(
+    async (
+      action: 'add' | 'update' | 'remove',
+      payload: Record<string, unknown>
+    ) => {
+      setPending(true)
+      try {
+        const res = await fetch('/api/cart', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, cartId: cart?.id ?? null, ...payload }),
+        })
+        const data = await res.json()
+        if (data.cart) persist(data.cart)
+      } finally {
+        setPending(false)
+      }
+    },
+    [cart?.id, persist]
   )
+
+  const value = useMemo<CartCtx>(
+    () => ({
+      cart,
+      isOpen,
+      isPending,
+      open: () => setOpen(true),
+      close: () => setOpen(false),
+      add: async (variantId, quantity = 1) => {
+        await mutate('add', { variantId, quantity })
+        setOpen(true)
+      },
+      update: (lineId, quantity) => mutate('update', { lineId, quantity }),
+      remove: (lineId) => mutate('remove', { lineId }),
+    }),
+    [cart, isOpen, isPending, mutate]
+  )
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
 
 export function useCart() {
-  const context = useContext(CartContext)
-  if (!context) {
-    throw new Error('useCart must be used within a CartProvider')
-  }
-  return context
+  const ctx = useContext(CartContext)
+  if (!ctx) throw new Error('useCart must be used inside <CartProvider>')
+  return ctx
 }

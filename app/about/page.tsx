@@ -2,119 +2,151 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
+import { CartDrawer } from '@/components/cart/CartDrawer'
+import { Reveal } from '@/components/ui/Reveal'
+import { NewsletterForm } from '@/components/forms/NewsletterForm'
 
 export const metadata = {
   title: 'About — Urban Yogi',
-  description: 'Urban wellness gear. Bold with discipline. You know where to find us.',
+  description:
+    'A small studio building yoga, recovery, and ritual objects for an unhurried life.',
 }
 
 export default function AboutPage() {
   return (
     <>
       <Navbar />
-      <main>
-        {/* Hero */}
-        <section className="relative min-h-[70vh] flex items-end">
-          <Image
-            src="/images/hero/homepage-hero.png"
-            alt="Urban Yogi"
-            fill
-            className="object-cover"
-            sizes="100vw"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-          <div className="relative w-full text-center pb-16 px-6">
-            <h1 className="font-display font-black text-5xl md:text-7xl uppercase text-white tracking-tight">
-              Urban Yogi
+      <main className="bg-cream text-ink">
+        {/* Statement */}
+        <section className="px-6 pt-40 pb-24 lg:px-12 lg:pt-48 lg:pb-32">
+          <div className="mx-auto max-w-[1100px]">
+            <p className="text-[11px] uppercase tracking-wide text-mist">About · Vol. 01</p>
+            <h1 className="mt-4 max-w-[20ch] font-display text-5xl font-normal leading-[1.02] tracking-editorial lg:text-[88px]">
+              We make a small <em className="italic text-clayDeep">number</em> of careful things.
             </h1>
-            <p className="font-body text-lg text-white/70 mt-3">
-              Founded in the city
+            <p className="mt-12 max-w-[60ch] text-lg leading-relaxed text-smoke">
+              Urban Yogi is a studio of three. We design objects for the practice of slowing down — yoga mats, sleep tonics, ritual vessels. Each one is made on order in partnership with workshops we've personally vetted, then sent quietly to your door.
             </p>
           </div>
         </section>
 
-        {/* Story */}
-        <section className="bg-cream py-20">
-          <div className="max-w-2xl mx-auto text-center px-6">
-            <div className="font-body text-lg md:text-xl text-asphalt/70 leading-relaxed space-y-6">
-              <p>
-                Urban Yogi is for the practice that lives in cities — the rhythm of the streets, the breath
-                and the people who make stillness possible inside the noise.
+        {/* Founder portrait + story */}
+        <Reveal as="section" className="border-t border-ink/10 px-6 py-24 lg:px-12 lg:py-32">
+          <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-5">
+              <div
+                className="relative aspect-[4/5] bg-bone"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.6),transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(0,0,0,.06),transparent 60%),repeating-linear-gradient(135deg,#E8E0CE 0 22px,#dccfba 22px 44px)',
+                }}
+              />
+              <p className="mt-4 text-[11px] uppercase tracking-wide text-mist">
+                Mira Aoki, founder · Brooklyn, 2024
               </p>
-              <p>
-                We design simple pieces that fit anywhere: from town to the beach, from dawn patrol
-                to late nights in the city. No costumes, no performing — just clothes for the crew.
-              </p>
+            </div>
+
+            <div className="lg:col-span-7">
+              <p className="text-[11px] uppercase tracking-wide text-mist">Origin</p>
+              <h2 className="mt-4 max-w-[20ch] font-display text-3xl italic font-normal leading-[1.1] tracking-editorial lg:text-5xl">
+                It began with a borrowed mat.
+              </h2>
+              <div className="mt-8 space-y-6 text-base leading-relaxed text-smoke lg:text-lg">
+                <p>
+                  In the winter of 2021, Mira was a textile designer who couldn't sleep. A friend lent her a cork mat — heavy, fragrant, slightly warm to the touch — and the practice that followed felt different. The object had a presence the plastic mats didn't. It asked something of her.
+                </p>
+                <p>
+                  That mat became the first thing we made — a re-engineered version of it, sourced directly from a Portuguese cooperative whose family had harvested cork for four generations. From there came the tonics, the bolsters, the diffusers. Each one solving a small piece of the same question: what does a life of practice feel like at home?
+                </p>
+                <p>
+                  The studio is still three people. We will not grow much. The objects will.
+                </p>
+              </div>
             </div>
           </div>
-        </section>
+        </Reveal>
 
-        {/* Values */}
-        <section className="bg-white py-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-            <div className="aspect-square relative">
-              <Image
-                src="/images/lifestyle/kakaako-hoodie.png"
-                alt="the city, the city"
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-            </div>
-            <div className="p-8 md:p-16 flex flex-col justify-center space-y-8">
+        {/* Pillars — three principles */}
+        <Reveal as="section" className="border-t border-ink/10 bg-paper px-6 py-24 lg:px-12 lg:py-32">
+          <div className="mx-auto max-w-[1100px]">
+            <p className="text-[11px] uppercase tracking-wide text-mist">What we hold</p>
+            <h2 className="mt-4 max-w-[16ch] font-display text-3xl font-normal leading-[1.1] tracking-editorial lg:text-5xl">
+              Three things, every time.
+            </h2>
+
+            <div className="mt-16 grid grid-cols-1 gap-12 lg:grid-cols-3">
               {[
-                { title: 'PRESENCE', text: 'Be where you are' },
-                { title: 'COMMUNITY', text: 'The crew comes first' },
-                { title: 'AUTHENTICITY', text: 'No costumes, no performing' },
-                { title: 'CRAFT', text: 'Bold with discipline' },
-                { title: 'ALOHA', text: 'The door is open' },
-              ].map((value) => (
-                <div key={value.title}>
-                  <h3 className="font-display font-black text-xl uppercase text-asphalt tracking-tight">
-                    {value.title}
-                  </h3>
-                  <p className="font-body text-sm text-asphalt/50 mt-1">
-                    {value.text}
-                  </p>
+                {
+                  no: '01',
+                  title: 'Made on order.',
+                  body: 'Nothing is warehoused. Every object is produced when you ask for it — in partnership with Printify and CJ workshops we audit twice a year. The wait is part of the practice.',
+                },
+                {
+                  no: '02',
+                  title: 'Materials, named.',
+                  body: 'The cork comes from Algarve. The linen from Lithuania. The clay from a single kiln in Stoke-on-Trent. We will tell you exactly where it comes from. That should be normal; it isn\'t.',
+                },
+                {
+                  no: '03',
+                  title: 'Quiet over loud.',
+                  body: 'No drops. No urgency timers. No "buy now, you deserve it." Two emails a season. One catalog a year. We trust you to find your way back.',
+                },
+              ].map((p) => (
+                <article key={p.no} className="border-t border-ink/15 pt-6">
+                  <span className="text-[11px] uppercase tracking-wide text-mist">{p.no}</span>
+                  <h3 className="mt-3 font-display text-2xl leading-snug">{p.title}</h3>
+                  <p className="mt-4 text-base leading-relaxed text-smoke">{p.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Partners — supply chain */}
+        <Reveal as="section" className="border-t border-ink/10 px-6 py-24 lg:px-12 lg:py-32">
+          <div className="mx-auto max-w-[1100px]">
+            <p className="text-[11px] uppercase tracking-wide text-mist">Partners</p>
+            <h2 className="mt-4 max-w-[16ch] font-display text-3xl italic font-normal leading-[1.1] tracking-editorial lg:text-5xl">
+              The hands behind the objects.
+            </h2>
+            <div className="mt-14 border-t border-ink/15">
+              {[
+                { name: 'Coopérativa do Algarve',  what: 'Cork mats and accessories', where: 'Algarve, Portugal' },
+                { name: 'Linum Estonia',           what: 'Linen blankets and bolsters', where: 'Tallinn, Estonia' },
+                { name: 'Maple & Salt Apothecary', what: 'Tinctures and tonics',         where: 'Hudson, New York' },
+                { name: 'Stoke Studio Ceramics',   what: 'Cups, vessels, diffusers',     where: 'Stoke-on-Trent, UK' },
+              ].map((p) => (
+                <div
+                  key={p.name}
+                  className="grid grid-cols-1 gap-2 border-b border-ink/10 py-6 lg:grid-cols-3"
+                >
+                  <span className="font-display text-xl">{p.name}</span>
+                  <span className="text-base text-smoke">{p.what}</span>
+                  <span className="text-[11px] uppercase tracking-wide text-mist lg:text-right">
+                    {p.where}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
-        </section>
+        </Reveal>
 
-        {/* Quote */}
-        <section className="relative min-h-[50vh] flex items-center justify-center">
-          <Image
-            src="/images/hero/homepage-hero.png"
-            alt="Urban Yogi"
-            fill
-            className="object-cover"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-black/50" />
-          <p className="relative font-body text-2xl md:text-3xl text-white italic text-center max-w-xl mx-auto px-6">
-            &ldquo;You know where to find us.&rdquo;
-          </p>
-        </section>
-
-        {/* Contact Block */}
-        <section className="bg-asphalt py-16 text-center">
-          <p className="font-display font-black text-2xl text-cream">
-            Urban Yogi
-          </p>
-          <p className="font-display text-xs uppercase tracking-[0.3em] text-cream/40 mt-2">
-            EST. 2026 &middot; THE CITY
-          </p>
-          <Link
-            href="mailto:info@urbanyogi.co"
-            className="font-body text-sm text-coral mt-4 inline-block hover:underline"
-          >
-            info@urbanyogi.co
-          </Link>
-        </section>
+        {/* Letter CTA */}
+        <Reveal as="section" className="border-t border-ink/10 px-6 py-32 lg:px-12 lg:py-40">
+          <div className="mx-auto max-w-[700px] text-center">
+            <p className="text-[11px] uppercase tracking-wide text-mist">A quiet letter</p>
+            <p className="mt-6 font-display text-3xl italic font-normal leading-[1.2] tracking-editorial lg:text-5xl">
+              One email a season. Mostly journal entries. Occasionally an object.
+            </p>
+            <div className="mt-12"><NewsletterForm variant="centered" /></div>
+            <p className="mt-12 text-[11px] uppercase tracking-wide text-mist">
+              <Link href="/journal">Read the journal first →</Link>
+            </p>
+          </div>
+        </Reveal>
       </main>
       <Footer />
+      <CartDrawer />
     </>
   )
 }

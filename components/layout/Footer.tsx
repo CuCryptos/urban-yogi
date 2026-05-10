@@ -1,75 +1,48 @@
 import Link from 'next/link'
-
-const NAV_LINKS = [
-  { label: 'Shop', href: '/shop' },
-  
-  
-  { label: 'Journal', href: '/journal' },
-  { label: 'About', href: '/about' },
-]
-
-const CONNECT_LINKS = [
-  { label: 'Instagram', href: 'https://instagram.com/urbanyogi' },
-  { label: 'TikTok', href: 'https://tiktok.com/@urbanyogi' },
-  { label: 'Contact', href: '/contact' },
-  { label: 'info@urbanyogi.co', href: 'mailto:info@urbanyogi.co' },
-]
+import { SITE } from '@/lib/constants'
+import { NewsletterForm } from '@/components/forms/NewsletterForm'
 
 export function Footer() {
   return (
-    <footer className="bg-asphalt pt-16 pb-8">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
-          {/* Col 1 — Brand */}
-          <div>
-            <p className="font-display font-black text-2xl text-cream">Urban Yogi</p>
-            <p className="font-body text-sm text-cream/40 mt-2">the city, HI</p>
-          </div>
+    <footer className="border-t border-ink/10 bg-cream text-ink">
+      <div className="mx-auto max-w-[1600px] px-6 py-24 lg:px-12 lg:py-32">
+        <p className="font-display text-4xl italic font-normal leading-[1.05] tracking-editorial lg:text-7xl">
+          Begin again, slowly.
+        </p>
 
-          {/* Col 2 — Navigation */}
+        <div className="mt-20 grid grid-cols-2 gap-12 lg:grid-cols-4">
           <div>
-            <h3 className="font-display text-xs font-bold uppercase tracking-[0.3em] text-cream/40 mb-4">
-              Navigate
-            </h3>
-            <ul className="space-y-3">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="font-body text-sm text-cream/70 hover:text-coral transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+            <p className="text-[11px] uppercase tracking-wide text-mist">Shop</p>
+            <ul className="mt-4 space-y-2 text-base">
+              <li><Link href="/shop">All</Link></li>
+              <li><Link href="/collections/sleep-rituals">Sleep</Link></li>
+              <li><Link href="/collections/recovery">Recovery</Link></li>
+              <li><Link href="/collections/movement">Movement</Link></li>
             </ul>
           </div>
 
-          {/* Col 3 — Connect */}
           <div>
-            <h3 className="font-display text-xs font-bold uppercase tracking-[0.3em] text-cream/40 mb-4">
-              Connect
-            </h3>
-            <ul className="space-y-3">
-              {CONNECT_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="font-body text-sm text-cream/70 hover:text-coral transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+            <p className="text-[11px] uppercase tracking-wide text-mist">Studio</p>
+            <ul className="mt-4 space-y-2 text-base">
+              <li><Link href="/about">About</Link></li>
+              <li><Link href="/journal">Journal</Link></li>
+              <li><Link href="/contact">Contact</Link></li>
             </ul>
+          </div>
+
+          <div className="col-span-2">
+            <p className="text-[11px] uppercase tracking-wide text-mist">Letter</p>
+            <p className="mt-4 max-w-sm font-display italic text-smoke">
+              One quiet email a season.
+            </p>
+            <div className="mt-3"><NewsletterForm /></div>
           </div>
         </div>
 
-        {/* Divider + Copyright */}
-        <div className="border-t border-cream/10 mt-12 pt-6">
-          <p className="font-body text-xs text-cream/30">
-            &copy; 2026 Urban Yogi
-          </p>
+        <div className="mt-24 flex flex-col justify-between gap-3 border-t border-ink/10 pt-6 text-[11px] uppercase tracking-wide text-mist lg:flex-row">
+          <span>© {new Date().getFullYear()} {SITE.name}</span>
+          <span>{SITE.tagline}</span>
+          <span>Mfg. with care · Printify · CJ</span>
         </div>
       </div>
     </footer>

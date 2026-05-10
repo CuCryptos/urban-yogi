@@ -1,51 +1,34 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { saveContactInquiry } from '@/lib/contact'
+import { NextResponse } from 'next/server'
+import { sendContactRelay } from '@/lib/resend'
 
-export const runtime = 'nodejs'
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-export async function POST(request: NextRequest) {
+export async function POST(req: Request) {
   try {
-    const body = await request.json()
-    const name = typeof body.name === 'string' ? body.name.trim() : ''
-    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
-    const message = typeof body.message === 'string' ? body.message.trim() : ''
-    const company = typeof body.company === 'string' ? body.company.trim() : ''
-
-    if (company) {
-      return NextResponse.json({ ok: true })
+    const { name, email, message } = (await req.json()) as {
+      name?: string
+      email?: string
+      message?: string
     }
-
-    if (name.length < 2 || name.length > 120) {
+    if (!name || name.trim().length < 2) {
+      return NextResponse.json({ error: 'Tell us what to call you.' }, { status: 400 })
+    }
+    if (!email || !EMAIL.test(email)) {
+      return NextResponse.json({ error: 'Email looks unfinished.' }, { status: 400 })
+    }
+    if (!message || message.trim().length < 10) {
       return NextResponse.json(
-        { ok: false, error: 'Enter your name.' },
-        { status: 400 }
+        { error: 'A few more words — we want to read it properly.' },
+        { status: 400 },
       )
     }
-
-    if (!EMAIL_REGEX.test(email)) {
-      return NextResponse.json(
-        { ok: false, error: 'Enter a valid email address.' },
-        { status: 400 }
-      )
-    }
-
-    if (message.length < 10 || message.length > 2000) {
-      return NextResponse.json(
-        { ok: false, error: 'Message must be between 10 and 2000 characters.' },
-        { status: 400 }
-      )
-    }
-
-    await saveContactInquiry({ name, email, message })
-
+    await sendContactRelay({ name: name.trim(), email: email.trim(), message: message.trim() })
     return NextResponse.json({ ok: true })
-  } catch (error) {
-    console.error('Contact submission failed', error)
+  } catch (err) {
+    console.error('contact relay', err)
     return NextResponse.json(
-      { ok: false, error: 'Unable to send your message right now.' },
-      { status: 500 }
+      { error: "Couldn't reach the studio. Try again in a moment." },
+      { status: 500 },
     )
   }
 }

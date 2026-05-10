@@ -1,34 +1,23 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { addNewsletterSubscriber } from '@/lib/newsletter'
+import { NextResponse } from 'next/server'
+import { subscribeToList } from '@/lib/klaviyo'
 
-export const runtime = 'nodejs'
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-export async function POST(request: NextRequest) {
+export async function POST(req: Request) {
   try {
-    const body = await request.json()
-    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
-    const company = typeof body.company === 'string' ? body.company.trim() : ''
-
-    if (company) {
-      return NextResponse.json({ ok: true })
-    }
-
-    if (!EMAIL_REGEX.test(email)) {
+    const { email } = (await req.json()) as { email?: string }
+    if (!email || !EMAIL.test(email)) {
       return NextResponse.json(
-        { ok: false, error: 'Enter a valid email address.' },
+        { error: 'Email looks unfinished. Add a domain after the @.' },
         { status: 400 }
       )
     }
-
-    await addNewsletterSubscriber(email)
-
+    await subscribeToList(email)
     return NextResponse.json({ ok: true })
-  } catch (error) {
-    console.error('Newsletter signup failed', error)
+  } catch (err) {
+    console.error('newsletter signup', err)
     return NextResponse.json(
-      { ok: false, error: 'Unable to save your signup right now.' },
+      { error: "Couldn't reach the studio. Try again in a moment." },
       { status: 500 }
     )
   }
